@@ -2425,7 +2425,7 @@ func (s *Server) startREST() error {
 	}
 	if s.opts.clusterJoinProvider != nil {
 		restOpts = append(restOpts, rest.WithClusterJoin(s.opts.clusterJoinProvider, s.opts.clusterJoinStore, s.opts.clusterJoinTrustDomain))
-		if a := joinadvertise.New(s.opts.leaseSvc, s.opts.mvccSvc); a != nil {
+		if a := joinadvertise.New(s.opts.leaseSvc, s.opts.mvccSvc, s.opts.kvSvc); a != nil {
 			restOpts = append(restOpts, rest.WithClusterJoinAdvertiser(a))
 		}
 	}
@@ -2546,6 +2546,9 @@ func (s *Server) restRegistryOptions() []RESTRegistryOption {
 	}
 	if s.opts.clusterSeal != nil {
 		regOpts = append(regOpts, withClusterSealRegistry(s.opts.clusterSeal))
+	}
+	if s.opts.sealedWindowProbe != nil {
+		regOpts = append(regOpts, withNodeRefusal(s.nodeRefusal))
 	}
 	if admitter := s.streamAdmitter(); admitter != nil {
 		regOpts = append(regOpts, withStreamAdmitter(admitter))
